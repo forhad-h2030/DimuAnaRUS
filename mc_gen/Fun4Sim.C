@@ -89,9 +89,9 @@ int Fun4Sim(const int nevent = 10)
 	if(gen_pythia8) {
 		PHPythia8 *pythia8 = new PHPythia8();
 		//pythia8->Verbosity(99);
-		pythia8->set_config_file("phpythia8_DY_tuned.cfg"); // tuned 2 -> 2 DY (tune38 settings)
-		//pythia8->set_config_file("phpythia8_Jpsi.cfg"); // Jpsi, Jpsi_direct, psip
-		//pythia8->set_config_file("phpythia8_psip.cfg"); // Jpsi, Jpsi_direct, psip
+		//! PYTHIA8 config: phpythia8_DY_tuned.cfg / phpythia8_DY.cfg (DY), phpythia8_Jpsi.cfg, phpythia8_Jpsi_direct.cfg, phpythia8_psip.cfg
+		const std::string pythia_cfg = "phpythia8_DY_tuned.cfg";
+		pythia8->set_config_file(pythia_cfg.c_str());
 		if(SQ_vtx_gen) pythia8->enableLegacyVtxGen();
 		else{
 			pythia8->set_vertex_distribution_mean(0, 0, target_coil_pos_z, 0);
@@ -101,17 +101,19 @@ int Fun4Sim(const int nevent = 10)
 
 		pythia8->set_trigger_AND();
 
+		const bool acc_trigger = pythia_cfg.find("_DY") == std::string::npos; // on for J/psi and psi', off for DY
+
 		PHPy8ParticleTrigger* trigger_mup = new PHPy8ParticleTrigger();
 		trigger_mup->AddParticles("-13");
-		//trigger_mup->SetPxHighLow(7, 0.5);
 		//trigger_mup->SetPyHighLow(6, -6);
+		if (acc_trigger) trigger_mup->SetPxHighLow(1.0, -10); // mu+ bends to px < 0 at the target (this FMag polarity)
 		trigger_mup->SetPzHighLow(120, 10);
 		pythia8->register_trigger(trigger_mup);
 
 		PHPy8ParticleTrigger* trigger_mum = new PHPy8ParticleTrigger();
 		trigger_mum->AddParticles("13");
-		//trigger_mum->SetPxHighLow(-0.5, 7);
 		//trigger_mum->SetPyHighLow(6, -6);
+		if (acc_trigger) trigger_mum->SetPxHighLow(10, -1.0); // mu- bends to px > 0 at the target
 		trigger_mum->SetPzHighLow(120, 10);
 		pythia8->register_trigger(trigger_mum);
 	}
