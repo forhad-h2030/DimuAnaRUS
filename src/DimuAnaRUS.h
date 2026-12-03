@@ -42,11 +42,14 @@ class DimuAnaRUS: public SubsysReco {
 	int SourceFlag;
 	bool sqhit_flag;
 	bool reco_dimu_mode;
+	bool reco_dimu_tgt_mode; // keep only pairs with target-hypothesis mass > 0.25 and drop events with none left
 
 	void SetMCTrueMode(bool enable) { true_mode = enable; }
 	void SetMCDimuonMode(bool enable) { true_dimu_mode = enable; }
 	void SetRecoMode(bool enable) { reco_mode = enable; }
 	void SetRecoDimuMode(bool enable) { reco_dimu_mode = enable; }
+	/// Needs SetRecoMode(true) and SetRecoDimuMode(true). Off by default: every event is saved.
+	void SetRecoDimuTgtMode(bool enable) { reco_dimu_tgt_mode = enable; }
 	void SetDataTriggerEmu(bool enable) {
 		data_trig_mode = enable;
 		if (enable) mc_trig_mode = false; // the two modes are mutually exclusive; disabling one leaves both off

@@ -61,6 +61,7 @@ DimuAnaRUS::DimuAnaRUS(const std::string& name)
 	sqhit_flag(false),
 	true_mode(false),
 	reco_dimu_mode(false),
+	reco_dimu_tgt_mode(false),
 	reco_mode(false),
 	data_trig_mode(false),
 	mc_trig_mode(true),
@@ -455,9 +456,10 @@ int DimuAnaRUS::process_event(PHCompositeNode* startNode)
 					 (chisq_target_neg - chisq_upstream_neg) <= 0);
 				if (!pass_chisq_cut) continue;
 
-				// --- Target hypothesis & mass > 0 ---
+				// --- Target hypothesis & mass > 0 (> 0.25 in reco_dimu_tgt_mode) ---
 				sdim.calcVariables(1); // 1 = target
-				if ((sdim.p_pos_target + sdim.p_neg_target).M() <= 0.) continue;
+				const double min_mass_tgt = reco_dimu_tgt_mode ? 0.25 : 0.;
+				if ((sdim.p_pos_target + sdim.p_neg_target).M() <= min_mass_tgt) continue;
 
 				// Trigger emulation: matched roads in opposite top/bottom halves (flag only, no rejection)
 				bool dimu_pass_trig = true; // no emulation requested -> nothing to reject
@@ -573,6 +575,11 @@ int DimuAnaRUS::process_event(PHCompositeNode* startNode)
 				rec_dimuon_chisq_upstream_neg.push_back(chisq_upstream_neg);
 			}
 		}
+	}
+	// reco_dimu_tgt_mode: do not save events where no reco dimuon passed the cuts above
+	// (EVENT_OK, not ABORTEVENT, so later modules still see the event)
+	if (reco_mode && reco_dimu_mode && reco_dimu_tgt_mode && rec_dimuon_mass_tgt.empty()) {
+		return Fun4AllReturnCodes::EVENT_OK;
 	}
 	m_tree->Fill();
 	return Fun4AllReturnCodes::EVENT_OK;
