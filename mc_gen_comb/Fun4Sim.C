@@ -105,11 +105,15 @@ int Fun4Sim(const int nevent = 10)
     else{
 		comb->set_par1_pxpypz_range(-6.0,6.0, -4,4, 15,75);
 		comb->set_par2_pxpypz_range(-6.0,6.0, -4,4, 15,75);
-        comb->set_gaus_params_pos(-0.71, 0.33, 0.10, 0.56, 49.0, 8.6);   // was (-0.75,0.6,0.0,0.8,40,12)
-        comb->set_gaus_params_neg( 1.00, 0.40, -0.14, 0.62, 42.0, 7.6);   // was ( 1.0,0.6,0.0,0.8,40,12)
-        
-		comb->set_max_opening_angle(7);
-        comb->set_bend_range(-0.05, 0.005, 0.005, 0.10);   // was (-0.10, 0.05, 0.02, 0.15)
+        // Widened (2026-12-04): sigma(px,py) x2, sigma(pz) x1.3, same means. The narrow version kept COMB at
+        // M < ~3.8 GeV (generator level) and narrower than accepted DY in px/py; this one reaches M > 4 GeV for ~11%.
+        comb->set_gaus_params_pos(-0.71, 0.66,  0.10, 1.12, 49.0, 11.2);
+        comb->set_gaus_params_neg( 1.00, 0.80, -0.14, 1.24, 42.0,  9.9);
+        //comb->set_gaus_params_pos(-0.71, 0.33, 0.10, 0.56, 49.0, 8.6);   // narrow (Dec 2 sample); was (-0.75,0.6,0.0,0.8,40,12)
+        //comb->set_gaus_params_neg( 1.00, 0.40, -0.14, 0.62, 42.0, 7.6);   // narrow (Dec 2 sample); was ( 1.0,0.6,0.0,0.8,40,12)
+
+		comb->set_max_opening_angle(15);   // was 7; rarely active, 99.99% of pairs were below 7 deg anyway
+        comb->set_bend_range(-0.12, 0.0, 0.0, 0.12);   // was (-0.05, 0.005, 0.005, 0.10): clipped DY's bend range (DY reaches +-0.11)
 		//comb->set_gaus_params_pos(-0.75, 0.6,   // px: shift mean left, narrow sigma
         //                   0.0, 0.8,   // py: mean~0, sigma~0.8
         //                  40.0, 12.0); // pz: keep similar
