@@ -121,6 +121,9 @@ void set_par2_pxpypz_range(
   void set_max_muon_angle_with_z(const double x_max);
    //! Enable legacy vertex gen
    void enableLegacyVtxGen() { _legacy_vertexgenerator = true; } //Abi
+   //! Give each track its own random vertex (independent interactions, as for real combinatoric pairs).
+   //! Default false: all tracks of an event share one vertex.
+   void set_independent_vertices(const bool b) { _independent_vertices = b; }
   double _maxProbability;
   void set_bend_range(const double lo_pos, const double hi_pos,
                       const double lo_neg, const double hi_neg)
@@ -215,6 +218,7 @@ private:
 
 
   bool _legacy_vertexgenerator;
+  bool _independent_vertices = false;
   SQPrimaryVertexGen* _vertexGen;
 };
 

@@ -268,6 +268,7 @@ if(gen_with_exp_pdf){
     for (unsigned int i=0; i<_particle_names.size(); ++i) {
       cout << "    " << _particle_names[i].first << ", count = " << _particle_names[i].second << endl;
     }
+    cout << " Independent vertex per track: " << (_independent_vertices ? "yes" : "no (shared event vertex)") << endl;
     if (get_reuse_existing_vertex()) {
       cout << " Vertex Distribution: Set to reuse a previously generated sim vertex" << endl;
       cout << " Vertex offset vector (x,y,z) = (" << _vertex_offset_x << ","<< _vertex_offset_y << ","<< _vertex_offset_z << ")" << endl;
@@ -426,6 +427,25 @@ int PHG4E1039TrackPairGen::process_event(PHCompositeNode *topNode) {
                 vtxindex = _ineve->AddVtx(vtx_x + x, vtx_y + y, vtx_z + z, _t0);
             } else if ((i == 0) && (j == 0)) {
                 vtxindex = _ineve->AddVtx(vtx_x, vtx_y, vtx_z, _t0);
+            } else if (_independent_vertices && !get_reuse_existing_vertex()) {
+                // Every track after the first gets its own random vertex, drawn the same way as the event vertex.
+                double vx, vy, vz;
+                if (_legacy_vertexgenerator) {
+                    TVector3 v = _vertexGen->generateVertex();
+                    vx = v.X(); vy = v.Y(); vz = v.Z();
+                } else {
+                    vx = smearvtx(_vertex_x, _vertex_width_x, _vertex_func_x);
+                    vy = smearvtx(_vertex_y, _vertex_width_y, _vertex_func_y);
+                    vz = smearvtx(_vertex_z, _vertex_width_z, _vertex_func_z);
+                }
+                vx += _vertex_offset_x;
+                vy += _vertex_offset_y;
+                vz += _vertex_offset_z;
+                if (vz < -690) {
+                    std::cout << PHWHERE << "::Error - Vertex z = " << vz << " < -690 cm" << std::endl;
+                    return Fun4AllReturnCodes::ABORTEVENT;
+                }
+                vtxindex = _ineve->AddVtx(vx, vy, vz, _t0);
             }
             ++trackid;
 
