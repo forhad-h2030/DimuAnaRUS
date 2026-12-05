@@ -100,6 +100,7 @@ int Fun4Sim(const int nevent = 10)
 			comb->set_vertex_size_function(PHG4E1039TrackPairGen::Uniform);
 			comb->set_vertex_size_parameters(0.0, 0.0);
 		}
+		comb->set_independent_vertices(true); // each muon from its own random vertex (independent interactions)
 	if(gen_particle_with_exp_pdf) comb->SetExpPDFMode(true);
     else{
 		comb->set_par1_pxpypz_range(-6.0,6.0, -4,4, 15,75);
